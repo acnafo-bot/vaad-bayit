@@ -1,0 +1,20 @@
+{
+  "name": "ועדית — ניהול ועד הבית",
+  "short_name": "ועד הבית",
+  "description": "אפליקציית ועד הבית לדיירים, שוכרים ובעלי דירות — תשלומים, קבלות, תקלות ושקיפות מלאה",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0274c5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
