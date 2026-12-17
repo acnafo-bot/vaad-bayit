@@ -25,16 +25,25 @@ import {
   DEFAULT_EXPENSE_CATEGORIES,
   formatCurrency,
   formatDate,
+  PAYMENT_METHOD_LABELS,
   TICKET_STATUS_LABELS,
   TICKET_URGENCY_LABELS,
 } from "@/lib/format";
 
 function MaintenanceContent({ user }: { user: SessionUser }) {
-  const [tab, setTab] = useState<"TICKETS" | "VENDORS">("TICKETS");
+  const [tab, setTab] = useState<"TICKETS" | "VENDORS">("VENDORS");
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
   const [vendors, setVendors] = useState<VendorRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState("");
+  const [expandedVendorId, setExpandedVendorId] = useState<number | null>(null);
+  const [payingVendor, setPayingVendor] = useState<VendorRecord | null>(null);
+  const [payVendorForm, setPayVendorForm] = useState({
+    amount: "",
+    transactionDate: new Date().toISOString().slice(0, 10),
+    description: "",
+    paymentMethod: "BANK_TRANSFER",
+  });
 
   // New Ticket Modal
   const [showTicketModal, setShowTicketModal] = useState(false);
@@ -177,21 +186,39 @@ function MaintenanceContent({ user }: { user: SessionUser }) {
     }
   };
 
-  const handlePayVendor = async (v: VendorRecord) => {
-    if (!window.confirm(`לרשום תשלום חודשי בסך ${formatCurrency(v.monthlyCost)} לספק ${v.name} בספר ההוצאות?`)) {
-      return;
-    }
+  const openPayVendor = (v: VendorRecord) => {
+    setPayingVendor(v);
+    setPayVendorForm({
+      amount: String(v.monthlyCost || ""),
+      transactionDate: new Date().toISOString().slice(0, 10),
+      description: `תשלום לספק — ${v.name}`,
+      paymentMethod: "BANK_TRANSFER",
+    });
+  };
+
+  const handlePayVendorSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!payingVendor) return;
     const res = await fetch("/api/vendors", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         action: "RECORD_MONTHLY_PAYMENT",
-        vendorId: v.id,
-        amount: v.monthlyCost,
+        vendorId: payingVendor.id,
+        amount: Number(payVendorForm.amount),
+        transactionDate: payVendorForm.transactionDate,
+        description: payVendorForm.description,
+        paymentMethod: payVendorForm.paymentMethod,
       }),
     });
     const data = await res.json();
-    if (res.ok) setToast(data.message);
+    if (res.ok) {
+      setPayingVendor(null);
+      setToast(data.message);
+      loadAll();
+    } else {
+      alert(data.error || "שגיאה ברישום התשלום");
+    }
   };
 
   const handleDeleteVendor = async (id: number) => {
@@ -388,95 +415,203 @@ function MaintenanceContent({ user }: { user: SessionUser }) {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {vendors.map((v) => {
-            const daysLeft = daysUntil(v.contractEnd);
-            const renewingSoon = daysLeft !== null && daysLeft <= 30;
-            return (
-              <div key={v.id} className="card p-5 space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="rounded-md bg-brand-50 text-brand-700 px-2 py-0.5 text-[11px] font-semibold">
-                      {v.category}
-                    </span>
-                    <h3 className="text-base font-extrabold text-slate-900 mt-1">
-                      {v.name}
-                    </h3>
-                  </div>
-                  <div className="text-left">
-                    <div className="text-lg font-extrabold text-slate-900">
-                      {formatCurrency(v.monthlyCost)}
-                    </div>
-                    <div className="text-[11px] text-slate-400">
-                      חיוב ב-{v.billingDay} לחודש
-                    </div>
-                  </div>
-                </div>
-
-                {v.notes && <p className="text-xs text-slate-600">{v.notes}</p>}
-
-                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                  {v.phone && (
-                    <a
-                      href={`tel:${v.phone}`}
-                      className="inline-flex items-center gap-1 hover:text-brand-600"
-                    >
-                      <Phone className="h-3.5 w-3.5 text-slate-400" />
-                      {v.phone}
-                    </a>
-                  )}
-                  {v.contractEnd && (
-                    <span
-                      className={`inline-flex items-center gap-1 ${
-                        renewingSoon ? "text-amber-700 font-bold" : "text-slate-500"
-                      }`}
-                    >
-                      <CalendarClock className="h-3.5 w-3.5" />
-                      תוקף חוזה: {formatDate(v.contractEnd)}
-                      {renewingSoon &&
-                        (daysLeft! >= 0
-                          ? ` (נותרו ${daysLeft} ימים לחידוש!)`
-                          : " (פג תוקף!)")}
-                    </span>
-                  )}
-                </div>
-
-                {user.role === "ADMIN" && (
-                  <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handlePayVendor(v)}
-                        className="btn-secondary py-1.5 px-3 text-xs"
-                      >
-                        <Receipt className="h-3.5 w-3.5 text-brand-600" />
-                        רשום תשלום חודשי כהוצאה
-                      </button>
-                      {v.phone && (
-                        <a
-                          href={buildWhatsAppLink(v.phone, `שלום ${v.name}, פנייה מוועד הבית.`)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          וואטסאפ
-                        </a>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteVendor(v.id)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
-                      title="הסר ספק"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </div>
+        <div className="space-y-5">
+          {/* Summary Banner for All Recurring Vendors YTD */}
+          <div className="card p-4 bg-gradient-to-l from-brand-50/80 via-white to-white border-brand-200 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-brand-700">
+                סיכום תשלומים לספקים קבועים מתחילת שנת 2026
+              </div>
+              <div className="text-sm text-slate-600 mt-0.5">
+                {vendors.length} ספקים פעילים בבניין • פירוט מלא של כל תשלום שהועבר לכל ספק מופיע בכל כרטיס למטה
+              </div>
+            </div>
+            <div className="rounded-xl bg-brand-600 text-white px-4 py-2 text-left">
+              <div className="text-[10px] opacity-85">סה״כ שולם לספקים ב-2026</div>
+              <div className="text-lg font-extrabold">
+                {formatCurrency(
+                  vendors.reduce((s, v) => s + (v.ytdPaid || 0), 0)
                 )}
               </div>
-            );
-          })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4">
+            {vendors.map((v) => {
+              const daysLeft = daysUntil(v.contractEnd);
+              const renewingSoon = daysLeft !== null && daysLeft <= 30;
+              const payments = v.payments || [];
+              const showAll = expandedVendorId === v.id;
+              const visiblePayments = showAll ? payments : payments.slice(0, 6);
+
+              return (
+                <div key={v.id} className="card p-5 space-y-4">
+                  {/* Vendor Header */}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-md bg-brand-50 text-brand-700 border border-brand-200 px-2.5 py-0.5 text-[11px] font-bold">
+                          {v.category}
+                        </span>
+                        <span className="rounded-md bg-sage-50 text-sage-700 border border-sage-200 px-2.5 py-0.5 text-[11px] font-bold">
+                          שולם מתחילת השנה: {formatCurrency(v.ytdPaid || 0)} ({payments.length} תשלומים)
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-extrabold text-[#1f3b47] mt-1.5">
+                        {v.name}
+                      </h3>
+                      {v.notes && (
+                        <p className="text-xs text-slate-600 mt-0.5">{v.notes}</p>
+                      )}
+                    </div>
+                    <div className="text-left">
+                      <div className="text-xl font-extrabold text-brand-700">
+                        {v.monthlyCost > 0
+                          ? formatCurrency(v.monthlyCost)
+                          : "משתנה / הו״ק"}
+                      </div>
+                      <div className="text-[11px] text-slate-400">
+                        {v.notes.includes("כל 3 חודשים") || v.notes.includes("רבעוני")
+                          ? `תשלום רבעוני (כל 3 חודשים)`
+                          : `מועד חיוב: ${v.billingDay} לחודש`}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Contact & Contract Row */}
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                    {v.phone && (
+                      <a
+                        href={`tel:${v.phone}`}
+                        className="inline-flex items-center gap-1 hover:text-brand-600"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-slate-400" />
+                        {v.phone}
+                      </a>
+                    )}
+                    {v.contractEnd && (
+                      <span
+                        className={`inline-flex items-center gap-1 ${
+                          renewingSoon ? "text-amber-700 font-bold" : "text-slate-500"
+                        }`}
+                      >
+                        <CalendarClock className="h-3.5 w-3.5" />
+                        תוקף חוזה: {formatDate(v.contractEnd)}
+                        {renewingSoon &&
+                          (daysLeft! >= 0
+                            ? ` (נותרו ${daysLeft} ימים לחידוש!)`
+                            : " (פג תוקף!)")}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Full Payment History Table for this Vendor */}
+                  <div className="rounded-xl border border-[#e6dfd0] bg-[#fbf9f4] overflow-hidden">
+                    <div className="px-4 py-2.5 border-b border-[#e6dfd0] flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#1f3b47]">
+                        פירוט תשלומים שהועברו לספק (מתחילת השנה)
+                      </span>
+                      <span className="font-extrabold text-brand-700">
+                        סה״כ: {formatCurrency(v.totalPaid || 0)}
+                      </span>
+                    </div>
+                    {payments.length === 0 ? (
+                      <div className="px-4 py-3 text-xs text-slate-400">
+                        טרם נרשמו תשלומים בספר ההוצאות לספק זה.
+                      </div>
+                    ) : (
+                      <>
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-xs text-right">
+                            <thead className="bg-white/70 text-slate-500 border-b border-[#ebe3d3]">
+                              <tr>
+                                <th className="py-2 px-3">תאריך</th>
+                                <th className="py-2 px-3">פירוט התשלום</th>
+                                <th className="py-2 px-3">אמצעי</th>
+                                <th className="py-2 px-3 text-left">סכום</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#ebe3d3]/70">
+                              {visiblePayments.map((p) => (
+                                <tr key={p.id} className="hover:bg-white/80">
+                                  <td className="py-2 px-3 whitespace-nowrap text-slate-600">
+                                    {formatDate(p.transactionDate)}
+                                  </td>
+                                  <td className="py-2 px-3 text-slate-800 font-medium">
+                                    {p.description}
+                                  </td>
+                                  <td className="py-2 px-3 text-slate-500">
+                                    {p.paymentMethod
+                                      ? PAYMENT_METHOD_LABELS[p.paymentMethod]
+                                      : "—"}
+                                  </td>
+                                  <td className="py-2 px-3 text-left font-bold text-rose-700 whitespace-nowrap">
+                                    {formatCurrency(p.amount)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        {payments.length > 6 && (
+                          <div className="px-4 py-2 border-t border-[#e6dfd0] text-center">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedVendorId(showAll ? null : v.id)
+                              }
+                              className="text-xs font-bold text-brand-700 hover:underline"
+                            >
+                              {showAll
+                                ? "הצג פחות"
+                                : `הצג את כל ${payments.length} התשלומים`}
+                            </button>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+
+                  {user.role === "ADMIN" && (
+                    <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openPayVendor(v)}
+                          className="btn-primary py-1.5 px-3.5 text-xs"
+                        >
+                          <Receipt className="h-3.5 w-3.5" />
+                          רשום תשלום חדש לספק
+                        </button>
+                        {v.phone && (
+                          <a
+                            href={buildWhatsAppLink(
+                              v.phone,
+                              `שלום ${v.name}, פנייה מוועד הבית.`
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" />
+                            וואטסאפ
+                          </a>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteVendor(v.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg"
+                        title="הסר ספק"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
@@ -706,6 +841,105 @@ function MaintenanceContent({ user }: { user: SessionUser }) {
                 </button>
                 <button type="submit" className="btn-primary">
                   עדכן קריאה
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Record Payment to Vendor */}
+      {payingVendor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-brand-50/70">
+              <div className="font-bold text-[#1f3b47] flex items-center gap-2">
+                <Receipt className="h-5 w-5 text-brand-600" />
+                רישום תשלום לספק — {payingVendor.name}
+              </div>
+              <button
+                type="button"
+                onClick={() => setPayingVendor(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handlePayVendorSubmit} className="p-5 space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label-text">סכום התשלום (₪) *</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    className="input-field"
+                    value={payVendorForm.amount}
+                    onChange={(e) =>
+                      setPayVendorForm({ ...payVendorForm, amount: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="label-text">תאריך תשלום</label>
+                  <input
+                    type="date"
+                    required
+                    className="input-field"
+                    value={payVendorForm.transactionDate}
+                    onChange={(e) =>
+                      setPayVendorForm({
+                        ...payVendorForm,
+                        transactionDate: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="label-text">אמצעי תשלום</label>
+                <select
+                  className="input-field"
+                  value={payVendorForm.paymentMethod}
+                  onChange={(e) =>
+                    setPayVendorForm({
+                      ...payVendorForm,
+                      paymentMethod: e.target.value,
+                    })
+                  }
+                >
+                  <option value="BANK_TRANSFER">העברה בנקאית / הוראת קבע</option>
+                  <option value="BIT">ביט (Bit)</option>
+                  <option value="CASH">מזומן</option>
+                  <option value="CHECK">צ׳ק</option>
+                  <option value="CREDIT_CARD">אשראי</option>
+                </select>
+              </div>
+              <div>
+                <label className="label-text">פירוט התשלום *</label>
+                <input
+                  required
+                  className="input-field"
+                  placeholder="למשל: גינון רבעוני — אוקטובר-דצמבר 2026"
+                  value={payVendorForm.description}
+                  onChange={(e) =>
+                    setPayVendorForm({
+                      ...payVendorForm,
+                      description: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPayingVendor(null)}
+                  className="btn-secondary"
+                >
+                  ביטול
+                </button>
+                <button type="submit" className="btn-primary">
+                  רשום תשלום והוסף לספר ההוצאות
                 </button>
               </div>
             </form>

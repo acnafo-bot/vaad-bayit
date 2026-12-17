@@ -127,13 +127,16 @@ function RegisterFormInner() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-slate-50 to-emerald-50/40 p-4 py-8">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#f4f8ec] via-[#f8f5ee] to-[#eff7f5] p-4 py-8">
       <div className="w-full max-w-lg space-y-5">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-md">
-            <Building2 className="h-7 w-7" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/building-logo.jpg"
+            alt={buildingName}
+            className="mx-auto mb-3 h-20 w-20 rounded-full object-cover shadow-md ring-4 ring-white border border-brand-200"
+          />
+          <h1 className="text-2xl font-extrabold text-[#1f3b47]">
             הצטרפות לאפליקציית {buildingName}
           </h1>
           {buildingAddress && (

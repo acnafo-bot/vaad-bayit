@@ -103,27 +103,25 @@ export function AppShell({ children, user, building }: AppShellProps) {
       : "bg-emerald-100 text-emerald-800 border-emerald-200";
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-white border-l border-slate-200/80">
+    <div className="flex h-full flex-col bg-[#fbf9f4] border-l border-[#e6dfd0]">
       {/* Brand / Building header */}
-      <div className="flex items-center justify-between gap-2 px-5 py-5 border-b border-slate-100">
+      <div className="flex items-center justify-between gap-2 px-5 py-5 border-b border-[#ebe3d3] bg-gradient-to-l from-brand-50/70 to-[#fbf9f4]">
         <div className="flex items-center gap-3 min-w-0">
-          {building.logoDataUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={building.logoDataUrl}
-              alt={building.name}
-              className="h-11 w-11 rounded-xl object-cover shadow-sm shrink-0"
-            />
-          ) : (
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white shrink-0">
-              <Building2 className="h-6 w-6" />
-            </div>
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={
+              building.logoDataUrl && !building.logoDataUrl.startsWith("data:image/svg+xml")
+                ? building.logoDataUrl
+                : "/building-logo.jpg"
+            }
+            alt={building.name}
+            className="h-12 w-12 rounded-full object-cover shadow-sm ring-2 ring-brand-200 shrink-0"
+          />
           <div className="min-w-0">
-            <div className="truncate font-bold text-slate-900 text-base leading-tight">
+            <div className="truncate font-extrabold text-[#1f3b47] text-base leading-tight">
               {building.name}
             </div>
-            <div className="truncate text-xs text-slate-500 mt-0.5">
+            <div className="truncate text-xs text-[#546e78] mt-0.5">
               {building.street} {building.streetNumber}, {building.city}
             </div>
           </div>
@@ -233,7 +231,7 @@ export function AppShell({ children, user, building }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-[#f8f5ee]">
       {/* Desktop Sidebar (RTL right side) */}
       <aside className="hidden lg:block w-72 shrink-0 sticky top-0 h-screen">
         {sidebarContent}

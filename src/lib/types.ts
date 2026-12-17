@@ -226,6 +226,16 @@ export interface LedgerTransaction {
   createdAt: string;
 }
 
+export interface VendorPaymentItem {
+  id: number;
+  transactionDate: string;
+  amount: number;
+  description: string;
+  category: string;
+  paymentMethod: PaymentMethod | null;
+  invoiceFileUrl: string | null;
+}
+
 export interface VendorRecord {
   id: number;
   name: string;
@@ -238,6 +248,9 @@ export interface VendorRecord {
   contractEnd: string | null;
   notes: string;
   isActive: boolean;
+  ytdPaid?: number;
+  totalPaid?: number;
+  payments?: VendorPaymentItem[];
 }
 
 export interface TicketRecord {

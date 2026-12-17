@@ -2,18 +2,18 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ועדית — מערכת חכמה לניהול ועד בית",
+  title: "ארבע ארצות 37 — ניהול ועד הבית",
   description:
-    "אפליקציית ווב מודרנית בעברית מלאה (RTL) לניהול ועד בית, דיירים, גבייה, קבלות, תחזוקה ושקיפות מלאה.",
+    "אפליקציית ווב מודרנית בעברית מלאה (RTL) לניהול ועד הבית ארבע ארצות 37 תל אביב.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "ועד הבית",
+    title: "ארבע ארצות 37",
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icon.svg",
+    icon: "/building-logo.jpg",
+    apple: "/building-logo.jpg",
   },
 };
 
@@ -36,7 +36,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-slate-50 text-slate-800 antialiased">
+      <body className="min-h-screen bg-[#f8f5ee] text-[#1f3b47] antialiased">
         {children}
       </body>
     </html>

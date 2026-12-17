@@ -1,19 +1,19 @@
 {
-  "name": "ועדית — ניהול ועד הבית",
-  "short_name": "ועד הבית",
-  "description": "אפליקציית ועד הבית לדיירים, שוכרים ובעלי דירות — תשלומים, קבלות, תקלות ושקיפות מלאה",
+  "name": "ארבע ארצות 37 — ניהול ועד הבית",
+  "short_name": "ארבע ארצות 37",
+  "description": "אפליקציית ועד הבית ארבע ארצות 37 תל אביב — תשלומים, קבלות, ספקים, תקלות ושקיפות מלאה",
   "lang": "he",
   "dir": "rtl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#0274c5",
+  "background_color": "#f8f5ee",
+  "theme_color": "#5c7f2e",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/building-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
       "purpose": "any maskable"
     }
   ]

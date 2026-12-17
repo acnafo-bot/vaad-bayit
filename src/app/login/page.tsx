@@ -60,13 +60,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-brand-50 via-slate-50 to-emerald-50/40 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#f4f8ec] via-[#f8f5ee] to-[#eff7f5] p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-lg shadow-brand-600/25">
-            <Building2 className="h-8 w-8" />
-          </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/building-logo.jpg"
+            alt={buildingName}
+            className="mx-auto mb-3 h-24 w-24 rounded-full object-cover shadow-lg ring-4 ring-white border border-brand-200"
+          />
+          <h1 className="text-2xl font-extrabold text-[#1f3b47]">
             {buildingName}
           </h1>
           {buildingAddress && (

@@ -175,26 +175,30 @@ export function ReceiptModal({ receiptId, onClose }: ReceiptModalProps) {
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "flex-start",
-                  borderBottom: "2px solid #0274c5",
+                  borderBottom: "2px solid #5c7f2e",
                   paddingBottom: "20px",
                   marginBottom: "24px",
                   gap: "16px",
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-                  {building.logoDataUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={building.logoDataUrl}
-                      alt="לוגו הבניין"
-                      style={{
-                        width: "56px",
-                        height: "56px",
-                        borderRadius: "12px",
-                        objectFit: "cover",
-                      }}
-                    />
-                  )}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={
+                      building.logoDataUrl &&
+                      !building.logoDataUrl.startsWith("data:image/svg+xml")
+                        ? building.logoDataUrl
+                        : "/building-logo.jpg"
+                    }
+                    alt="לוגו הבניין"
+                    style={{
+                      width: "64px",
+                      height: "64px",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      border: "2px solid #cee0b0",
+                    }}
+                  />
                   <div>
                     <div
                       style={{
@@ -219,8 +223,8 @@ export function ReceiptModal({ receiptId, onClose }: ReceiptModalProps) {
                   <div
                     style={{
                       display: "inline-block",
-                      backgroundColor: "#e0effe",
-                      color: "#035ca0",
+                      backgroundColor: "#e6efd6",
+                      color: "#3b5120",
                       fontWeight: 700,
                       fontSize: "13px",
                       padding: "4px 12px",
@@ -233,7 +237,7 @@ export function ReceiptModal({ receiptId, onClose }: ReceiptModalProps) {
                     style={{
                       fontSize: "22px",
                       fontWeight: 800,
-                      color: "#0274c5",
+                      color: "#5c7f2e",
                       marginTop: "6px",
                     }}
                   >
