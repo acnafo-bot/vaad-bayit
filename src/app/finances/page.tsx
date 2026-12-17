@@ -10,10 +10,12 @@ import {
   ExternalLink,
   FileText,
   Landmark,
+  Pencil,
   Plus,
   Receipt,
   Send,
   Sparkles,
+  Trash2,
   Upload,
   X,
   XCircle,
@@ -41,9 +43,11 @@ import {
 function FinancesContent({
   user,
   building,
+  refreshAuth,
 }: {
   user: SessionUser;
   building: BuildingProfile;
+  refreshAuth: () => void;
 }) {
   const [tab, setTab] = useState<"CHARGES" | "CAPITAL" | "RECEIPTS" | "REPORTS">(
     "CHARGES"
@@ -64,6 +68,35 @@ function FinancesContent({
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [showOpeningDebtModal, setShowOpeningDebtModal] = useState(false);
+  const [showBankModal, setShowBankModal] = useState(false);
+  const [editingProject, setEditingProject] = useState<CapitalProject | null>(null);
+  const [editingCharge, setEditingCharge] = useState<ChargeRecord | null>(null);
+
+  // Quick Bank / Bit / Credit Edit Form
+  const [bankForm, setBankForm] = useState({
+    bankName: building.bankName,
+    bankBranch: building.bankBranch,
+    bankAccount: building.bankAccount,
+    bankBeneficiary: building.bankBeneficiary,
+    bitLink: building.bitLink,
+    payboxLink: building.payboxLink,
+    creditCardPaymentLink: building.creditCardPaymentLink,
+  });
+  const [savingBank, setSavingBank] = useState(false);
+
+  const [editProjectForm, setEditProjectForm] = useState({
+    title: "",
+    description: "",
+    totalAmount: "",
+    splitMode: "EQUAL" as "EQUAL" | "BY_SQM",
+    dueDate: "",
+  });
+
+  const [editChargeForm, setEditChargeForm] = useState({
+    title: "",
+    amount: "",
+    dueDate: "",
+  });
 
   // "שילמתי" Self-Report Form
   const [reportForm, setReportForm] = useState({
@@ -293,6 +326,151 @@ function FinancesContent({
     }
   };
 
+  const openBankModal = () => {
+    setBankForm({
+      bankName: building.bankName,
+      bankBranch: building.bankBranch,
+      bankAccount: building.bankAccount,
+      bankBeneficiary: building.bankBeneficiary,
+      bitLink: building.bitLink,
+      payboxLink: building.payboxLink,
+      creditCardPaymentLink: building.creditCardPaymentLink,
+    });
+    setShowBankModal(true);
+  };
+
+  const handleSaveBankDetails = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingBank(true);
+    try {
+      const res = await fetch("/api/building", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...building,
+          ...bankForm,
+        }),
+      });
+      if (res.ok) {
+        setShowBankModal(false);
+        setToast("פרטי חשבון הבנק ואמצעי התשלום עודכנו בהצלחה!");
+        refreshAuth();
+      } else {
+        const d = await res.json();
+        alert(d.error || "שגיאה בעדכון פרטי הבנק");
+      }
+    } finally {
+      setSavingBank(false);
+    }
+  };
+
+  const openEditProject = (p: CapitalProject) => {
+    setEditingProject(p);
+    setEditProjectForm({
+      title: p.title,
+      description: p.description,
+      totalAmount: String(p.totalAmount),
+      splitMode: p.splitMode,
+      dueDate: p.dueDate,
+    });
+  };
+
+  const handleUpdateProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProject) return;
+    const res = await fetch("/api/charges", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "UPDATE_CAPITAL_PROJECT",
+        projectId: editingProject.id,
+        ...editProjectForm,
+        totalAmount: Number(editProjectForm.totalAmount),
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setEditingProject(null);
+      setToast(data.message);
+      loadAll();
+    } else {
+      alert(data.error || "שגיאה בעדכון הפרויקט");
+    }
+  };
+
+  const handleCancelProject = async (p: CapitalProject) => {
+    if (
+      !window.confirm(
+        `האם לבטל ולמחוק את פרויקט הגבייה ההונית "${p.title}" ואת כל חיוביו לבעלי הנכסים?`
+      )
+    ) {
+      return;
+    }
+    const res = await fetch(`/api/charges?projectId=${p.id}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setToast(data.message);
+      loadAll();
+    } else {
+      alert(data.error || "שגיאה בביטול הפרויקט");
+    }
+  };
+
+  const openEditCharge = (c: ChargeRecord) => {
+    setEditingCharge(c);
+    setEditChargeForm({
+      title: c.title,
+      amount: String(c.amount),
+      dueDate: c.dueDate,
+    });
+  };
+
+  const handleUpdateCharge = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCharge) return;
+    const res = await fetch("/api/charges", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "UPDATE_CHARGE",
+        chargeId: editingCharge.id,
+        title: editChargeForm.title,
+        amount: Number(editChargeForm.amount),
+        dueDate: editChargeForm.dueDate,
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setEditingCharge(null);
+      setToast(data.message);
+      loadAll();
+    } else {
+      alert(data.error || "שגיאה בעדכון החיוב");
+    }
+  };
+
+  const handleCancelCharge = async (c: ChargeRecord) => {
+    if (
+      !window.confirm(
+        `לבטל ולמחוק את החיוב "${c.title}" (דירה ${c.apartmentNumber}, ${formatCurrency(c.amount)})?`
+      )
+    ) {
+      return;
+    }
+    const res = await fetch(`/api/charges?chargeId=${c.id}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setToast(data.message);
+      loadAll();
+    } else {
+      alert(data.error || "שגיאה בביטול החיוב");
+    }
+  };
+
   const pendingReports = reports.filter((r) => r.status === "PENDING");
   const regularCharges = charges.filter((c) => c.chargeType !== "CAPITAL");
   const capitalCharges = charges.filter((c) => c.chargeType === "CAPITAL");
@@ -379,9 +557,21 @@ function FinancesContent({
       <div className="card p-5 bg-gradient-to-l from-brand-50/70 via-white to-white border-brand-200/70">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
           <div className="lg:col-span-2 space-y-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-              <Landmark className="h-4 w-4 text-brand-600" />
-              פרטי חשבון הבנק של ועד הבית להעברה
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                <Landmark className="h-4 w-4 text-brand-600" />
+                פרטי חשבון הבנק של ועד הבית להעברה
+              </div>
+              {user.role === "ADMIN" && (
+                <button
+                  type="button"
+                  onClick={openBankModal}
+                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-brand-200 px-2.5 py-1 text-xs font-bold text-brand-700 hover:bg-brand-50 transition"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  עדכן פרטי בנק / ביט / אשראי
+                </button>
+              )}
             </div>
             <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
               <span>
@@ -604,6 +794,7 @@ function FinancesContent({
                   <th className="py-3 px-4">סכום</th>
                   <th className="py-3 px-4">שולם</th>
                   <th className="py-3 px-4">סטטוס</th>
+                  {user.role === "ADMIN" && <th className="py-3 px-4">פעולות</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -643,6 +834,26 @@ function FinancesContent({
                           : "פתוח"}
                       </span>
                     </td>
+                    {user.role === "ADMIN" && (
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditCharge(c)}
+                            className="text-brand-700 hover:underline font-semibold"
+                          >
+                            ערוך
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCancelCharge(c)}
+                            className="text-rose-600 hover:underline font-semibold"
+                          >
+                            בטל
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -668,13 +879,33 @@ function FinancesContent({
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">{p.description}</p>
                   </div>
-                  <div className="text-left">
+                  <div className="text-left space-y-1.5">
                     <div className="text-lg font-extrabold text-indigo-700">
                       {formatCurrency(p.collectedAmount)} / {formatCurrency(p.totalAmount)}
                     </div>
                     <div className="text-[11px] text-slate-500">
-                      {pct}% נגבה • חלוקה: {p.splitMode === "BY_SQM" ? "לפי מ״ר" : "שווה בין בעלי הנכסים"}
+                      {pct}% נגבה • חלוקה: {p.splitMode === "BY_SQM" ? "לפי מ״ר" : "שווה בין בעלי הנכסים"} • יעד: {formatDate(p.dueDate)}
                     </div>
+                    {user.role === "ADMIN" && (
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditProject(p)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-indigo-200 px-2.5 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          עדכן פרויקט
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCancelProject(p)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-white border border-rose-200 px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50 transition"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          בטל גבייה הונית
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="h-2 rounded-full bg-indigo-100 overflow-hidden">
@@ -698,6 +929,7 @@ function FinancesContent({
                     <th className="py-3 px-4">חלק בעל הנכס</th>
                     <th className="py-3 px-4">שולם</th>
                     <th className="py-3 px-4">סטטוס</th>
+                    {user.role === "ADMIN" && <th className="py-3 px-4">פעולות</th>}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -721,6 +953,26 @@ function FinancesContent({
                           {c.status === "PAID" ? "שולם" : "פתוח לתשלום"}
                         </span>
                       </td>
+                      {user.role === "ADMIN" && (
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => openEditCharge(c)}
+                              className="text-brand-700 hover:underline font-semibold"
+                            >
+                              ערוך
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCancelCharge(c)}
+                              className="text-rose-600 hover:underline font-semibold"
+                            >
+                              בטל
+                            </button>
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -1391,6 +1643,303 @@ function FinancesContent({
         </div>
       )}
 
+      {/* Modal 6: Quick Edit Bank / Bit / PayBox / Credit Card Details */}
+      {showBankModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl overflow-hidden my-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-brand-50/70">
+              <div className="font-bold text-[#1f3b47] flex items-center gap-2">
+                <Landmark className="h-5 w-5 text-brand-600" />
+                עדכון פרטי חשבון בנק, ביט ואמצעי תשלום
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowBankModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveBankDetails} className="p-5 space-y-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="label-text">שם הבנק</label>
+                  <input
+                    className="input-field"
+                    value={bankForm.bankName}
+                    onChange={(e) =>
+                      setBankForm({ ...bankForm, bankName: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="label-text">סניף</label>
+                    <input
+                      className="input-field"
+                      value={bankForm.bankBranch}
+                      onChange={(e) =>
+                        setBankForm({ ...bankForm, bankBranch: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="label-text">מס׳ חשבון</label>
+                    <input
+                      className="input-field"
+                      value={bankForm.bankAccount}
+                      onChange={(e) =>
+                        setBankForm({ ...bankForm, bankAccount: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className="label-text">שם המוטב</label>
+                <input
+                  className="input-field"
+                  value={bankForm.bankBeneficiary}
+                  onChange={(e) =>
+                    setBankForm({ ...bankForm, bankBeneficiary: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="label-text">קישור לתשלום ב-Bit</label>
+                <input
+                  dir="ltr"
+                  className="input-field text-left"
+                  placeholder="https://www.bitpay.co.il/..."
+                  value={bankForm.bitLink}
+                  onChange={(e) =>
+                    setBankForm({ ...bankForm, bitLink: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="label-text">קישור לתשלום ב-PayBox (אופציונלי)</label>
+                <input
+                  dir="ltr"
+                  className="input-field text-left"
+                  value={bankForm.payboxLink}
+                  onChange={(e) =>
+                    setBankForm({ ...bankForm, payboxLink: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="label-text">קישור לתשלום באשראי (אופציונלי)</label>
+                <input
+                  dir="ltr"
+                  className="input-field text-left"
+                  value={bankForm.creditCardPaymentLink}
+                  onChange={(e) =>
+                    setBankForm({
+                      ...bankForm,
+                      creditCardPaymentLink: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBankModal(false)}
+                  className="btn-secondary"
+                >
+                  ביטול
+                </button>
+                <button type="submit" disabled={savingBank} className="btn-primary">
+                  {savingBank ? "שומר..." : "שמור פרטי בנק ותשלום"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 7: Edit Capital Project */}
+      {editingProject && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-indigo-50">
+              <div className="font-bold text-indigo-950">
+                עדכון פרויקט גבייה הונית
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProject(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-indigo-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleUpdateProject} className="p-5 space-y-3.5">
+              <div>
+                <label className="label-text">שם הפרויקט *</label>
+                <input
+                  required
+                  className="input-field"
+                  value={editProjectForm.title}
+                  onChange={(e) =>
+                    setEditProjectForm({ ...editProjectForm, title: e.target.value })
+                  }
+                />
+              </div>
+              <div>
+                <label className="label-text">תיאור</label>
+                <textarea
+                  rows={2}
+                  className="input-field"
+                  value={editProjectForm.description}
+                  onChange={(e) =>
+                    setEditProjectForm({
+                      ...editProjectForm,
+                      description: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label-text">סכום כולל (₪) *</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    className="input-field"
+                    value={editProjectForm.totalAmount}
+                    onChange={(e) =>
+                      setEditProjectForm({
+                        ...editProjectForm,
+                        totalAmount: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="label-text">חלוקה</label>
+                  <select
+                    className="input-field"
+                    value={editProjectForm.splitMode}
+                    onChange={(e) =>
+                      setEditProjectForm({
+                        ...editProjectForm,
+                        splitMode: e.target.value as "EQUAL" | "BY_SQM",
+                      })
+                    }
+                  >
+                    <option value="EQUAL">שווה בין הבעלים</option>
+                    <option value="BY_SQM">יחסית לפי מ״ר</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="label-text">מועד אחרון לתשלום</label>
+                <input
+                  type="date"
+                  className="input-field"
+                  value={editProjectForm.dueDate}
+                  onChange={(e) =>
+                    setEditProjectForm({
+                      ...editProjectForm,
+                      dueDate: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingProject(null)}
+                  className="btn-secondary"
+                >
+                  ביטול
+                </button>
+                <button
+                  type="submit"
+                  className="btn-primary bg-indigo-600 hover:bg-indigo-700"
+                >
+                  שמור עדכון פרויקט
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 8: Edit Single Charge */}
+      {editingCharge && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 bg-slate-50">
+              <div className="font-bold text-slate-900">
+                עריכת חיוב — דירה {editingCharge.apartmentNumber}
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingCharge(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <form onSubmit={handleUpdateCharge} className="p-5 space-y-3">
+              <div>
+                <label className="label-text">תיאור החיוב *</label>
+                <input
+                  required
+                  className="input-field"
+                  value={editChargeForm.title}
+                  onChange={(e) =>
+                    setEditChargeForm({ ...editChargeForm, title: e.target.value })
+                  }
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="label-text">סכום (₪) *</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    className="input-field"
+                    value={editChargeForm.amount}
+                    onChange={(e) =>
+                      setEditChargeForm({ ...editChargeForm, amount: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="label-text">מועד תשלום</label>
+                  <input
+                    type="date"
+                    className="input-field"
+                    value={editChargeForm.dueDate}
+                    onChange={(e) =>
+                      setEditChargeForm({ ...editChargeForm, dueDate: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCharge(null)}
+                  className="btn-secondary"
+                >
+                  ביטול
+                </button>
+                <button type="submit" className="btn-primary">
+                  שמור חיוב
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       <ReceiptModal
         receiptId={selectedReceiptId}
         onClose={() => setSelectedReceiptId(null)}
@@ -1402,7 +1951,9 @@ function FinancesContent({
 export default function FinancesPage() {
   return (
     <AuthenticatedPage>
-      {({ user, building }) => <FinancesContent user={user} building={building} />}
+      {({ user, building, refreshAuth }) => (
+        <FinancesContent user={user} building={building} refreshAuth={refreshAuth} />
+      )}
     </AuthenticatedPage>
   );
 }

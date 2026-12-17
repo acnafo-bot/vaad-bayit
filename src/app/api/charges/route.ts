@@ -314,3 +314,146 @@ export async function POST(req: NextRequest) {
     return handleApiError(err);
   }
 }
+
+export async function PUT(req: NextRequest) {
+  try {
+    await requireUser(["ADMIN"]);
+    const body = await req.json();
+    const action = String(body.action || "");
+    const db = await getDb();
+
+    if (action === "UPDATE_CAPITAL_PROJECT") {
+      const projectId = Number(body.projectId);
+      const title = String(body.title || "").trim();
+      const description = String(body.description || "").trim();
+      const totalAmount = Number(body.totalAmount || 0);
+      const splitMode = body.splitMode === "BY_SQM" ? "BY_SQM" : "EQUAL";
+      const dueDate = String(
+        body.dueDate || new Date().toISOString().slice(0, 10)
+      );
+
+      if (!projectId || !title || totalAmount <= 0) {
+        return NextResponse.json(
+          { error: "יש להזין שם פרויקט וסכום כולל חיובי" },
+          { status: 400 }
+        );
+      }
+
+      await db.execute(
+        `UPDATE capital_projects
+         SET title = ?, description = ?, total_amount = ?, split_mode = ?, due_date = ?
+         WHERE id = ?`,
+        [title, description, totalAmount, splitMode, dueDate, projectId]
+      );
+
+      const projectCharges = await db.queryAll<{
+        id: number;
+        apartment_id: number;
+        paid_amount: number;
+        sqm: number;
+      }>(
+        `SELECT c.id, c.apartment_id, c.paid_amount, a.sqm
+         FROM charges c
+         JOIN apartments a ON a.id = c.apartment_id
+         WHERE c.project_id = ?`,
+        [projectId]
+      );
+
+      const totalSqm =
+        projectCharges.reduce((s, r) => s + Number(r.sqm || 90), 0) || 1;
+      const count = projectCharges.length || 1;
+
+      for (const ch of projectCharges) {
+        const share =
+          splitMode === "BY_SQM"
+            ? Math.round((totalAmount * Number(ch.sqm || 90)) / totalSqm)
+            : Math.round((totalAmount / count) * 100) / 100;
+        const paid = Number(ch.paid_amount || 0);
+        const status =
+          paid >= share ? "PAID" : paid > 0 ? "PARTIAL" : "UNPAID";
+
+        await db.execute(
+          `UPDATE charges
+           SET title = ?, amount = ?, status = ?, due_date = ?
+           WHERE id = ?`,
+          [title, share, status, dueDate, Number(ch.id)]
+        );
+      }
+
+      return NextResponse.json({
+        ok: true,
+        message: `פרויקט "${title}" עודכן בהצלחה וכל חלקי בעלי הנכסים חושבו מחדש.`,
+      });
+    }
+
+    if (action === "UPDATE_CHARGE") {
+      const chargeId = Number(body.chargeId);
+      const amount = Number(body.amount || 0);
+      const title = String(body.title || "").trim();
+      const dueDate = String(body.dueDate || "");
+
+      if (!chargeId || amount <= 0 || !title) {
+        return NextResponse.json(
+          { error: "יש להזין תיאור וסכום חיובי לחיוב" },
+          { status: 400 }
+        );
+      }
+
+      const existing = await db.queryOne<{ paid_amount: number }>(
+        "SELECT paid_amount FROM charges WHERE id = ?",
+        [chargeId]
+      );
+      if (!existing) {
+        return NextResponse.json({ error: "החיוב לא נמצא" }, { status: 404 });
+      }
+      const paid = Number(existing.paid_amount || 0);
+      const status = paid >= amount ? "PAID" : paid > 0 ? "PARTIAL" : "UNPAID";
+
+      await db.execute(
+        `UPDATE charges
+         SET title = ?, amount = ?, status = ?, due_date = COALESCE(NULLIF(?, ''), due_date)
+         WHERE id = ?`,
+        [title, amount, status, dueDate, chargeId]
+      );
+
+      return NextResponse.json({ ok: true, message: "החיוב עודכן בהצלחה." });
+    }
+
+    return NextResponse.json({ error: "פעולה לא מזוהה" }, { status: 400 });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    await requireUser(["ADMIN"]);
+    const url = new URL(req.url);
+    const projectId = url.searchParams.get("projectId");
+    const chargeId = url.searchParams.get("chargeId");
+    const db = await getDb();
+
+    if (projectId) {
+      const pid = Number(projectId);
+      await db.execute("DELETE FROM charges WHERE project_id = ?", [pid]);
+      await db.execute("DELETE FROM capital_projects WHERE id = ?", [pid]);
+      return NextResponse.json({
+        ok: true,
+        message: "פרויקט הגבייה ההונית וכל חיוביו בוטלו בהצלחה.",
+      });
+    }
+
+    if (chargeId) {
+      const cid = Number(chargeId);
+      await db.execute("DELETE FROM charges WHERE id = ?", [cid]);
+      return NextResponse.json({
+        ok: true,
+        message: "החיוב בוטל ונמחק בהצלחה.",
+      });
+    }
+
+    return NextResponse.json({ error: "מזהה חסר" }, { status: 400 });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
