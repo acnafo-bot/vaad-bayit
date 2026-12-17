@@ -248,15 +248,15 @@ function ApartmentDetailContent({ user }: { user: SessionUser }) {
 
       {/* CORE UX FOCUS: SIDE-BY-SIDE DUAL VIEW (TENANT CARD + PROPERTY OWNER CARD) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Card 1: Tenant / Current Resident Card */}
-        <div className="card overflow-hidden border-emerald-200/90 flex flex-col">
-          <div className="bg-emerald-50/80 border-b border-emerald-100 px-5 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+        {/* Card 1: Tenant / Current Resident Card (Botanical Olive 3D Accent) */}
+        <div className="card overflow-hidden border-brand-300/80 flex flex-col">
+          <div className="bg-gradient-to-l from-brand-50 to-cream-50 border-b border-brand-200/70 px-5 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-md">
                 <User className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-extrabold text-emerald-950">
+                <h2 className="text-sm font-extrabold text-obsidian-900">
                   כרטיס שוכר (חיובים שוטפים)
                 </h2>
                 <p className="text-[11px] text-emerald-700">
@@ -404,18 +404,18 @@ function ApartmentDetailContent({ user }: { user: SessionUser }) {
           </div>
         </div>
 
-        {/* Card 2: Full Property Owner Card (Always displayed side-by-side!) */}
-        <div className="card overflow-hidden border-indigo-200/90 flex flex-col">
-          <div className="bg-indigo-50/80 border-b border-indigo-100 px-5 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+        {/* Card 2: Full Property Owner Card (Obsidian + Champagne Gold 3D Accent) */}
+        <div className="card overflow-hidden border-gold-400/80 flex flex-col">
+          <div className="bg-gradient-to-l from-gold-100/90 to-cream-50 border-b border-gold-300/70 px-5 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-obsidian-900 text-gold-200 shadow-md">
                 <Home className="h-4 w-4" />
               </div>
               <div>
-                <h2 className="text-sm font-extrabold text-indigo-950">
+                <h2 className="text-sm font-extrabold text-obsidian-900">
                   כרטיס בעל הנכס המלא
                 </h2>
-                <p className="text-[11px] text-indigo-700">
+                <p className="text-[11px] text-[#546a73] font-medium">
                   משויך אוטומטית לחיובים הוניים / פרויקטים מיוחדים
                 </p>
               </div>
@@ -424,7 +424,7 @@ function ApartmentDetailContent({ user }: { user: SessionUser }) {
               <button
                 type="button"
                 onClick={() => setShowEditOwner(true)}
-                className="rounded-lg bg-white border border-indigo-200 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100/60 transition"
+                className="btn-secondary py-1.5 px-3 text-xs"
               >
                 ערוך פרטים
               </button>

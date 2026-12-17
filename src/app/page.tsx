@@ -176,25 +176,25 @@ function DashboardContent({ user }: { user: SessionUser }) {
   const statusConfig = {
     PAID: {
       label: "שולם החודש",
-      card: "border-emerald-200 bg-emerald-50/40",
+      card: "border-emerald-300/70 bg-gradient-to-b from-[#fafdf9] to-[#f1f9f4]",
       badge: "bg-emerald-100 text-emerald-800",
       dot: "bg-emerald-500",
     },
     UNPAID: {
       label: "טרם שולם",
-      card: "border-rose-200 bg-rose-50/40",
+      card: "border-rose-300/75 bg-gradient-to-b from-[#fffafa] to-[#fdf1f1]",
       badge: "bg-rose-100 text-rose-800",
       dot: "bg-rose-500",
     },
     PREPAID: {
       label: "תשלום מראש / זכות",
-      card: "border-sky-200 bg-sky-50/40",
+      card: "border-sky-300/75 bg-gradient-to-b from-[#f9fcff] to-[#eef6fc]",
       badge: "bg-sky-100 text-sky-800",
       dot: "bg-sky-500",
     },
     PAST_DEBT: {
       label: "חוב עבר",
-      card: "border-amber-300 bg-amber-50/50",
+      card: "border-amber-300/80 bg-gradient-to-b from-[#fffdf7] to-[#fdf4e4]",
       badge: "bg-amber-100 text-amber-800",
       dot: "bg-amber-500",
     },
@@ -295,97 +295,102 @@ function DashboardContent({ user }: { user: SessionUser }) {
         </div>
       )}
 
-      {/* 4 KPI Summary Cards */}
+      {/* 4 KPI Summary Cards — Obsidian 3D Balance Vault + 3 Sculpted Ceramic Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="card p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+        <div className="vault-3d p-5 text-white flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-gold-200">
               יתרת קופה נוכחית (בזמן אמת)
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 border border-gold-400/35 text-gold-200">
               <Wallet className="h-5 w-5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 mt-2">
+          <div className="text-3xl font-extrabold text-white mt-2.5 tracking-tight">
             {formatCurrency(fund.systemBalance)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            פתיחה {formatCurrency(fund.openingBalance)} + הכנסות {formatCurrency(fund.totalIncome)}
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            <span className="rounded-lg bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#dcebe8]">
+              פתיחה {formatCurrency(fund.openingBalance)}
+            </span>
+            <span className="rounded-lg bg-brand-600/45 border border-brand-400/40 px-2 py-0.5 text-[10px] font-bold text-brand-100">
+              הכנסות {formatCurrency(fund.totalIncome)}
+            </span>
           </div>
         </div>
 
-        <div className="card p-5">
+        <div className="card card-hover p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-bold text-[#546a73]">
               גבייה החודש מול צפי חודשי
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/70 text-emerald-700 shadow-xs">
               <TrendingUp className="h-5 w-5" />
             </div>
           </div>
-          <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-2xl font-extrabold text-slate-900">
+          <div className="flex items-baseline gap-2 mt-2.5">
+            <span className="text-2xl font-extrabold text-obsidian-900">
               {formatCurrency(fund.collectedMonthly)}
             </span>
-            <span className="text-xs font-semibold text-slate-400">
+            <span className="text-xs font-semibold text-[#82949c]">
               מתוך {formatCurrency(fund.expectedMonthly)}
             </span>
           </div>
-          <div className="mt-2.5">
-            <div className="flex justify-between text-[11px] font-semibold mb-1">
+          <div className="mt-3">
+            <div className="flex justify-between text-[11px] font-bold mb-1">
               <span className="text-emerald-700">{fund.collectionPercent}% נגבה</span>
-              <span className="text-slate-400">שוטף</span>
+              <span className="text-[#82949c]">שוטף</span>
             </div>
-            <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+            <div className="h-2 rounded-full bg-cream-100 overflow-hidden shadow-inner">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all"
+                className="h-full rounded-full bg-gradient-to-l from-emerald-600 to-brand-500 transition-all"
                 style={{ width: `${Math.min(100, fund.collectionPercent)}%` }}
               />
             </div>
           </div>
         </div>
 
-        <div className="card p-5">
+        <div className="card card-hover p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-bold text-[#546a73]">
               סה״כ הוצאות החודש
             </span>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 border border-brand-200/70 text-brand-700 shadow-xs">
               <TrendingDown className="h-5 w-5" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 mt-2">
+          <div className="text-2xl font-extrabold text-obsidian-900 mt-2.5">
             {formatCurrency(fund.monthExpense)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] font-medium text-[#6d8088] mt-1.5">
             סה״כ הוצאות מצטברות: {formatCurrency(fund.totalExpense)}
           </div>
         </div>
 
         <Link
           href="/ledger"
-          className="card p-5 hover:border-brand-300 transition block"
+          className="card card-hover p-5 hover:border-gold-400 transition block"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-bold text-[#546a73]">
               פער התאמה מול הבנק
             </span>
             <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl ${
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border shadow-xs ${
                 fund.bankGap === 0
-                  ? "bg-emerald-50 text-emerald-600"
-                  : "bg-amber-50 text-amber-600"
+                  ? "bg-emerald-50 border-emerald-200/70 text-emerald-700"
+                  : "bg-gold-100 border-gold-300/80 text-gold-600"
               }`}
             >
               <Scale className="h-5 w-5" />
             </div>
           </div>
           <div
-            className={`text-2xl font-extrabold mt-2 ${
+            className={`text-2xl font-extrabold mt-2.5 ${
               fund.bankGap === 0
                 ? "text-emerald-700"
                 : fund.bankGap === null
-                ? "text-slate-500"
+                ? "text-[#546a73]"
                 : "text-amber-700"
             }`}
           >
@@ -395,7 +400,7 @@ function DashboardContent({ user }: { user: SessionUser }) {
               ? "₪0 (מאוזן)"
               : formatCurrency(fund.bankGap)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] font-medium text-[#6d8088] mt-1.5">
             {fund.actualBankBalance !== null
               ? `יתרה בבנק: ${formatCurrency(fund.actualBankBalance)}`
               : "לחץ לביצוע התאמת בנק"}
@@ -443,8 +448,8 @@ function DashboardContent({ user }: { user: SessionUser }) {
               return (
                 <div
                   key={apt.id}
-                  className={`rounded-2xl border p-4 transition ${cfg.card} ${
-                    isMine ? "ring-2 ring-brand-500/40" : ""
+                  className={`tile-3d border p-4 ${cfg.card} ${
+                    isMine ? "ring-2 ring-gold-400" : ""
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

@@ -553,49 +553,49 @@ function FinancesContent({
         </div>
       )}
 
-      {/* Payment Access Card: Bit / PayBox + Copy Bank Account Details */}
-      <div className="card p-5 bg-gradient-to-l from-brand-50/70 via-white to-white border-brand-200/70">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
-          <div className="lg:col-span-2 space-y-2">
+      {/* Payment Access Card: Luxury Obsidian 3D Payment Hub (Bit / PayBox + Copy Bank Details) */}
+      <div className="vault-3d p-6 text-white">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+          <div className="lg:col-span-2 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Landmark className="h-4 w-4 text-brand-600" />
-                פרטי חשבון הבנק של ועד הבית להעברה
+              <div className="flex items-center gap-2 text-sm font-extrabold text-gold-200">
+                <Landmark className="h-4 w-4 text-gold-300" />
+                פרטי חשבון הבנק ו-Bit של ועד הבית להעברה
               </div>
               {user.role === "ADMIN" && (
                 <button
                   type="button"
                   onClick={openBankModal}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white border border-brand-200 px-2.5 py-1 text-xs font-bold text-brand-700 hover:bg-brand-50 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-white/12 border border-gold-400/45 px-3 py-1.5 text-xs font-bold text-gold-200 hover:bg-white/20 transition"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   עדכן פרטי בנק / ביט / אשראי
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-600">
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-[#c7dcd8]">
               <span>
-                מוטב: <strong className="text-slate-900">{building.bankBeneficiary}</strong>
+                מוטב: <strong className="text-white">{building.bankBeneficiary}</strong>
               </span>
               <span>
-                בנק: <strong className="text-slate-900">{building.bankName}</strong>
+                בנק: <strong className="text-white">{building.bankName}</strong>
               </span>
               <span>
-                סניף: <strong className="text-slate-900">{building.bankBranch}</strong>
+                סניף: <strong className="text-white">{building.bankBranch}</strong>
               </span>
               <span>
-                חשבון: <strong className="text-slate-900">{building.bankAccount}</strong>
+                חשבון: <strong className="text-white">{building.bankAccount}</strong>
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={copyBankDetails}
-                className="btn-secondary py-1.5 px-3 text-xs"
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-white/12 border border-gold-400/40 px-3.5 py-2 text-xs font-bold text-gold-100 hover:bg-white/20 transition"
               >
                 {copiedBank ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                    <Check className="h-3.5 w-3.5 text-emerald-300" />
                     הועתק ללוח!
                   </>
                 ) : (
@@ -610,7 +610,7 @@ function FinancesContent({
                   href={building.bitLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-sky-700 transition"
+                  className="btn-primary py-2 px-4 text-xs"
                 >
                   <CreditCard className="h-3.5 w-3.5" />
                   תשלום מהיר ב-Bit
@@ -622,7 +622,7 @@ function FinancesContent({
                   href={building.payboxLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 transition"
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-sage-600 border border-sage-200/35 px-3.5 py-2 text-xs font-bold text-white hover:bg-sage-500 transition shadow-md"
                 >
                   <CreditCard className="h-3.5 w-3.5" />
                   תשלום ב-PayBox
@@ -634,7 +634,7 @@ function FinancesContent({
                   href={building.creditCardPaymentLink}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-gold-500/90 px-3.5 py-2 text-xs font-bold text-obsidian-950 hover:bg-gold-400 transition shadow-md"
                 >
                   <CreditCard className="h-3.5 w-3.5" />
                   תשלום באשראי
@@ -644,8 +644,8 @@ function FinancesContent({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white border border-brand-200 p-4 text-center space-y-2">
-            <div className="text-xs font-bold text-slate-700">
+          <div className="rounded-2xl bg-white/10 backdrop-blur-xs border border-gold-400/35 p-4 text-center space-y-2.5">
+            <div className="text-xs font-bold text-gold-100">
               העברתם תשלום בביט או בבנק?
             </div>
             <button

@@ -10,29 +10,180 @@
   }
 
   body {
-    background-color: #f8f5ee;
-    color: #1f3b47;
+    background-color: #f3eee2;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(201, 169, 110, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 18%, rgba(92, 127, 46, 0.08), transparent 42%);
+    color: #182e38;
   }
 }
 
 @layer components {
+  /* Sculpted 3D Ceramic Elevated Card */
   .card {
-    @apply bg-white rounded-2xl border border-[#e6dfd0] shadow-sm;
+    background: linear-gradient(180deg, #ffffff 0%, #fdfcf9 100%);
+    border-radius: 24px;
+    border: 1px solid #e2dccb;
+    box-shadow:
+      0 18px 34px -10px rgba(22, 44, 54, 0.10),
+      0 6px 14px -4px rgba(62, 90, 30, 0.06),
+      inset 0 2px 2px rgba(255, 255, 255, 0.95),
+      inset 0 -3px 4px rgba(201, 192, 173, 0.28);
+    transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
   }
+
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 24px 42px -12px rgba(22, 44, 54, 0.15),
+      0 8px 18px -4px rgba(92, 127, 46, 0.10),
+      inset 0 2px 2px rgba(255, 255, 255, 0.98),
+      inset 0 -3px 4px rgba(201, 192, 173, 0.34);
+  }
+
+  /* Signature 3D Obsidian Architectural Vault */
+  .vault-3d {
+    background: linear-gradient(135deg, #162c36 0%, #1f3c47 56%, #314e27 100%);
+    border-radius: 26px;
+    border: 1.5px solid rgba(201, 169, 110, 0.48);
+    box-shadow:
+      0 26px 48px -12px rgba(13, 28, 36, 0.36),
+      0 10px 22px -6px rgba(92, 127, 46, 0.18),
+      inset 0 1.5px 2px rgba(226, 201, 151, 0.38),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.38);
+  }
+
+  /* Sculpted 3D Obsidian Sidebar */
+  .sidebar-3d {
+    background: linear-gradient(170deg, #162c36 0%, #18323a 58%, #1f382d 100%);
+    border: 1.2px solid rgba(201, 169, 110, 0.32);
+    box-shadow:
+      0 24px 46px -10px rgba(11, 24, 31, 0.36),
+      inset 0 1.5px 2px rgba(226, 201, 151, 0.25),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 3D Ceramic Tile for Apartments / Sub-cards */
+  .tile-3d {
+    border-radius: 20px;
+    box-shadow:
+      0 10px 20px -8px rgba(22, 44, 54, 0.10),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .tile-3d:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 16px 26px -8px rgba(22, 44, 54, 0.14),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+  }
+
+  /* 3D Olive Tactile Primary Button */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-700 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-white transition disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(180deg, #70973b 0%, #486821 100%);
+    box-shadow:
+      0 10px 20px -5px rgba(62, 90, 30, 0.42),
+      inset 0 1.5px 1.5px rgba(217, 242, 173, 0.55),
+      inset 0 -3px 2px rgba(34, 54, 12, 0.48);
   }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #7ca543 0%, #507425 100%);
+    transform: translateY(-1px);
+    box-shadow:
+      0 14px 24px -6px rgba(62, 90, 30, 0.48),
+      inset 0 1.5px 1.5px rgba(226, 248, 186, 0.65),
+      inset 0 -3px 2px rgba(34, 54, 12, 0.5);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+      0 4px 10px -3px rgba(62, 90, 30, 0.35),
+      inset 0 2px 4px rgba(34, 54, 12, 0.45);
+  }
+
+  /* 3D Ceramic Secondary Button */
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-[#1f3b47] border border-[#dcd4c3] shadow-sm hover:bg-cream-50 active:scale-[0.99] transition disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-2.5 text-sm font-bold text-[#182e38] border border-[#ddd5c4] transition disabled:opacity-50;
+    box-shadow:
+      0 8px 16px -6px rgba(22, 44, 54, 0.12),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+      inset 0 -2px 2px rgba(210, 200, 180, 0.28);
   }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #faf8f3;
+    border-color: #c9a96e;
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-rose-700 transition disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-bold text-white transition disabled:opacity-50;
+    background: linear-gradient(180deg, #dc5252 0%, #b33232 100%);
+    box-shadow:
+      0 10px 18px -5px rgba(179, 50, 50, 0.38),
+      inset 0 1.5px 1.5px rgba(255, 210, 210, 0.45),
+      inset 0 -3px 2px rgba(110, 18, 18, 0.45);
   }
+
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  /* Recessed Ivory Luxury Input Field */
   .input-field {
-    @apply w-full rounded-xl border border-[#dcd4c3] bg-white px-3.5 py-2.5 text-sm text-[#1f3b47] placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition;
+    @apply w-full rounded-2xl border border-[#dfd7c6] bg-[#faf8f3] px-3.5 py-2.5 text-sm text-[#182e38] placeholder:text-[#82949c] focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20 transition;
+    box-shadow: inset 0 2px 4px rgba(22, 44, 54, 0.05);
   }
+
   .label-text {
-    @apply block text-xs font-semibold text-[#3b525c] mb-1.5;
+    @apply block text-xs font-bold text-[#2b444f] mb-1.5;
+  }
+
+  /* True CSS 3D Extruded Medallion & Perspective Login Stage */
+  .stage-3d {
+    perspective: 1100px;
+  }
+
+  .medallion-3d {
+    position: relative;
+    border-radius: 9999px;
+    transform: rotateX(7deg) rotateY(-12deg);
+    transform-style: preserve-3d;
+    box-shadow:
+      -6px 10px 0px #8c703b,
+      -9px 14px 0px #496525,
+      -14px 24px 36px rgba(6, 16, 20, 0.55),
+      0 0 0 3px #d9bf88;
+    transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .medallion-3d:hover {
+    transform: rotateX(2deg) rotateY(4deg) scale(1.03);
+  }
+
+  .tilted-vault-3d {
+    transform: rotateX(8deg) rotateY(14deg) rotateZ(-1.5deg);
+    transform-style: preserve-3d;
+    transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tilted-vault-3d:hover {
+    transform: rotateX(3deg) rotateY(5deg) rotateZ(0deg) translateY(-4px);
+  }
+
+  .float-pill-3d {
+    transform: translateZ(48px) rotateX(6deg) rotateY(10deg);
+    box-shadow:
+      0 18px 34px -8px rgba(8, 18, 24, 0.35),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
   }
 }
 
