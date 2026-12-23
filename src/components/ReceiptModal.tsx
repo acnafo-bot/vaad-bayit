@@ -16,6 +16,7 @@ import {
   formatDate,
   PAYMENT_METHOD_LABELS,
 } from "@/lib/format";
+import { getReceiptWatermarkText } from "@/lib/watermark";
 
 interface ReceiptModalProps {
   receiptId: number | null;
@@ -390,6 +391,9 @@ export function ReceiptModal({ receiptId, onClose }: ReceiptModalProps) {
               >
                 קבלה זו הופקה באופן ממוחשב על ידי מערכת ועדית לניהול הבית המשותף •{" "}
                 {building.name}
+                <div style={{ fontSize: "9px", color: "#cbd5e1", marginTop: "4px" }}>
+                  {getReceiptWatermarkText(receipt.receiptNumber)}
+                </div>
               </div>
             </div>
           )}

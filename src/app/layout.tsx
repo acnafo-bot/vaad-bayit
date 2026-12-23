@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHCHENIM_WATERMARK } from "@/lib/watermark";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl">
       <head>
+        <meta name="shchenim-fp" content={SHCHENIM_WATERMARK.fingerprintId} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

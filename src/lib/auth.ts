@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { getDb } from "./db";
+import { verifyCodeIntegrity } from "./integrity";
 import { SessionUser, UserRole } from "./types";
 
 const SESSION_COOKIE = "vaad_session";
@@ -116,6 +117,10 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
 export async function requireUser(
   allowedRoles?: UserRole[]
 ): Promise<SessionUser> {
+  const integrity = verifyCodeIntegrity();
+  if (!integrity.ok) {
+    throw new Error("FORBIDDEN");
+  }
   const user = await getCurrentUser();
   if (!user) {
     throw new AuthError("נדרשת התחברות למערכת", 401);
